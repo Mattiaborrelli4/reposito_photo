@@ -1,12 +1,11 @@
-import { Request, Response, NextFunction } from 'express';
 import logger from '../utils/logger.js';
 
 export const globalErrorHandler = (
-  err: any,
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
+  err,
+  req,
+  res,
+  next
+) => {
   logger.error('Global error handler:', err);
 
   // Multer errors
@@ -41,7 +40,7 @@ export const globalErrorHandler = (
   });
 };
 
-export const notFoundHandler = (req: Request, res: Response): void => {
+export const notFoundHandler = (req, res) => {
   res.status(404).json({
     error: 'Not found',
     path: req.path

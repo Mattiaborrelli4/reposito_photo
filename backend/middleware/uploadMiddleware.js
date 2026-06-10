@@ -1,11 +1,10 @@
-import { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import logger from '../utils/logger.js';
 import { isValidImageFile, isValidFileSize } from '../utils/validators.js';
 
-export const validateUpload = (req: Request, res: Response, next: NextFunction) => {
-  const files = req.files as Express.Multer.File[] || [];
-  const file = req.file as Express.Multer.File | undefined;
+export const validateUpload = (req, res, next) => {
+  const files = req.files || [];
+  const file = req.file;
 
   const allFiles = file ? [file, ...files] : files;
 
@@ -15,7 +14,7 @@ export const validateUpload = (req: Request, res: Response, next: NextFunction) 
     });
   }
 
-  const errors: string[] = [];
+  const errors = [];
 
   allFiles.forEach((file, index) => {
     // Validate file type
@@ -40,7 +39,7 @@ export const validateUpload = (req: Request, res: Response, next: NextFunction) 
   next();
 };
 
-export const handleUploadErrors = (err: any, req: Request, res: Response, next: NextFunction) => {
+export const handleUploadErrors = (err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
       return res.status(413).json({

@@ -1,4 +1,3 @@
-import { Response, Request } from 'express';
 import { query } from '../config/database.js';
 import { FileService } from '../services/fileService.js';
 import logger from '../utils/logger.js';
@@ -7,10 +6,10 @@ export class TrashController {
   /**
    * Get all photos in trash
    */
-  static async getTrashPhotos(req: Request, res: Response): Promise<void> {
+  static async getTrashPhotos(req, res) {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 50;
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 50;
       const offset = (page - 1) * limit;
 
       const result = await query(
@@ -48,7 +47,7 @@ export class TrashController {
   /**
    * Empty trash permanently
    */
-  static async emptyTrash(req: Request, res: Response): Promise<void> {
+  static async emptyTrash(req, res) {
     try {
       // Get all photos in trash
       const result = await query(

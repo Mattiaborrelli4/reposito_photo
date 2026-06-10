@@ -1,18 +1,16 @@
-import { Response, Request } from 'express';
 import { query } from '../config/database.js';
 import { FileService } from '../services/fileService.js';
 import logger from '../utils/logger.js';
-import type { Photo, CreatePhotoDTO } from '../models/Photo.js';
 
 export class PhotoController {
   /**
    * Upload single or multiple photos
    */
-  static async uploadPhotos(req: Request, res: Response): Promise<void> {
+  static async uploadPhotos(req, res) {
     try {
-      const files = req.files as Express.Multer.File[];
-      const uploadedPhotos: any[] = [];
-      const failed: any[] = [];
+      const files = req.files;
+      const uploadedPhotos = [];
+      const failed = [];
 
       if (!files || files.length === 0) {
         res.status(400).json({ error: 'No files uploaded' });
@@ -74,10 +72,10 @@ export class PhotoController {
   /**
    * Get all active photos (paginated)
    */
-  static async getAllPhotos(req: Request, res: Response): Promise<void> {
+  static async getAllPhotos(req, res) {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 50;
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 50;
       const offset = (page - 1) * limit;
 
       const result = await query(
@@ -115,7 +113,7 @@ export class PhotoController {
   /**
    * Get single photo by ID
    */
-  static async getPhotoById(req: Request, res: Response): Promise<void> {
+  static async getPhotoById(req, res) {
     try {
       const { id } = req.params;
       const result = await query(
@@ -138,7 +136,7 @@ export class PhotoController {
   /**
    * Soft delete photo (move to trash)
    */
-  static async deletePhoto(req: Request, res: Response): Promise<void> {
+  static async deletePhoto(req, res) {
     try {
       const { id } = req.params;
 
@@ -185,7 +183,7 @@ export class PhotoController {
   /**
    * Restore photo from trash
    */
-  static async restorePhoto(req: Request, res: Response): Promise<void> {
+  static async restorePhoto(req, res) {
     try {
       const { id } = req.params;
 
@@ -235,7 +233,7 @@ export class PhotoController {
   /**
    * Permanently delete photo
    */
-  static async permanentDeletePhoto(req: Request, res: Response): Promise<void> {
+  static async permanentDeletePhoto(req, res) {
     try {
       const { id } = req.params;
 
@@ -270,7 +268,7 @@ export class PhotoController {
   /**
    * Download single photo
    */
-  static async downloadPhoto(req: Request, res: Response): Promise<void> {
+  static async downloadPhoto(req, res) {
     try {
       const { id } = req.params;
 
@@ -316,9 +314,9 @@ export class PhotoController {
   /**
    * Download multiple photos as ZIP
    */
-  static async downloadMultiplePhotos(req: Request, res: Response): Promise<void> {
+  static async downloadMultiplePhotos(req, res) {
     try {
-      const ids = req.query.ids as string;
+      const ids = req.query.ids;
       const idArray = ids.split(',').map(id => parseInt(id.trim()));
 
       if (idArray.length === 0) {
@@ -368,7 +366,7 @@ export class PhotoController {
   /**
    * Get system statistics
    */
-  static async getStats(req: Request, res: Response): Promise<void> {
+  static async getStats(req, res) {
     try {
       const totalResult = await query(
         'SELECT COUNT(*) as count FROM photos WHERE is_deleted = false'

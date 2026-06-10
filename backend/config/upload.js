@@ -24,7 +24,7 @@ const storage = multer.diskStorage({
 });
 
 // File filter to accept only images
-const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+const fileFilter = (req, file, cb) => {
   const acceptedMimeTypes = process.env.ACCEPTED_MIME_TYPES?.split(',') || [
     'image/jpeg',
     'image/png',

@@ -1,9 +1,9 @@
-import { Pool, PoolConfig } from 'pg';
+import { Pool } from 'pg';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const poolConfig: PoolConfig = {
+const poolConfig = {
   host: process.env.DB_HOST || 'localhost',
   port: parseInt(process.env.DB_PORT || '5432'),
   database: process.env.DB_NAME || 'photo_gallery',
@@ -26,7 +26,7 @@ pool.on('error', (err) => {
   process.exit(-1);
 });
 
-export const query = (text: string, params?: any[]) => {
+export const query = (text, params) => {
   return pool.query(text, params);
 };
 

@@ -6,13 +6,13 @@ import logger from '../utils/logger.js';
 const TRASH_RETENTION_DAYS = parseInt(process.env.TRASH_RETENTION_DAYS || '30');
 
 export class TrashCleanupService {
-  private static task: cron.ScheduledTask | null = null;
+  static task = null;
 
   /**
    * Start the cron job for auto-deleting old trash items
    * Runs every day at midnight
    */
-  static start(): void {
+  static start() {
     if (this.task) {
       logger.warn('Trash cleanup cron job already running');
       return;
@@ -30,7 +30,7 @@ export class TrashCleanupService {
   /**
    * Stop the cron job
    */
-  static stop(): void {
+  static stop() {
     if (this.task) {
       this.task.stop();
       this.task = null;
@@ -41,7 +41,7 @@ export class TrashCleanupService {
   /**
    * Cleanup trash items older than retention period
    */
-  static async cleanupOldTrash(): Promise<void> {
+  static async cleanupOldTrash() {
     try {
       const cutoffDate = new Date();
       cutoffDate.setDate(cutoffDate.getDate() - TRASH_RETENTION_DAYS);
@@ -84,7 +84,7 @@ export class TrashCleanupService {
   /**
    * Manually trigger cleanup (for testing)
    */
-  static async triggerCleanup(): Promise<{ deleted: number }> {
+  static async triggerCleanup() {
     await this.cleanupOldTrash();
     const result = await query(
       'SELECT COUNT(*) as count FROM photos WHERE is_deleted = true'

@@ -11,7 +11,7 @@ export class FileService {
   /**
    * Ensure all upload directories exist
    */
-  static async ensureDirectories(): Promise<void> {
+  static async ensureDirectories() {
     const dirs = [PHOTOS_DIR, TRASH_DIR, TEMP_DIR];
     for (const dir of dirs) {
       try {
@@ -27,7 +27,7 @@ export class FileService {
    * Get date-based path for photo storage
    * Format: uploads/photos/YYYY/MM/DD/
    */
-  static getDatePath(): string {
+  static getDatePath() {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -39,7 +39,7 @@ export class FileService {
    * Get trash path for deleted photos
    * Format: uploads/trash/YYYY/MM/DD/
    */
-  static getTrashPath(): string {
+  static getTrashPath() {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -51,9 +51,9 @@ export class FileService {
    * Save uploaded file to permanent location
    */
   static async savePhoto(
-    tempPath: string,
-    filename: string
-  ): Promise<string> {
+    tempPath,
+    filename
+  ) {
     const targetDir = this.getDatePath();
     await fs.mkdir(targetDir, { recursive: true });
 
@@ -68,9 +68,9 @@ export class FileService {
    * Move photo to trash
    */
   static async moveToTrash(
-    currentPath: string,
-    filename: string
-  ): Promise<string> {
+    currentPath,
+    filename
+  ) {
     const trashDir = this.getTrashPath();
     await fs.mkdir(trashDir, { recursive: true });
 
@@ -85,9 +85,9 @@ export class FileService {
    * Restore photo from trash
    */
   static async restoreFromTrash(
-    trashPath: string,
-    filename: string
-  ): Promise<string> {
+    trashPath,
+    filename
+  ) {
     const photoDir = this.getDatePath();
     await fs.mkdir(photoDir, { recursive: true });
 
@@ -101,7 +101,7 @@ export class FileService {
   /**
    * Permanently delete file
    */
-  static async deleteFile(filePath: string): Promise<void> {
+  static async deleteFile(filePath) {
     try {
       await fs.unlink(filePath);
       logger.info(`Deleted file: ${filePath}`);
@@ -114,7 +114,7 @@ export class FileService {
   /**
    * Check if file exists
    */
-  static async fileExists(filePath: string): Promise<boolean> {
+  static async fileExists(filePath) {
     try {
       await fs.access(filePath);
       return true;
@@ -126,7 +126,7 @@ export class FileService {
   /**
    * Get file stats
    */
-  static async getFileStats(filePath: string): Promise<{ size: number; exists: boolean }> {
+  static async getFileStats(filePath) {
     try {
       const stats = await fs.stat(filePath);
       return { size: stats.size, exists: true };
