@@ -31,6 +31,9 @@ app.use((req, res, next) => {
 // Serve static files (uploaded photos)
 app.use('/uploads', express.static('uploads'));
 
+// Serve frontend static files
+app.use(express.static(path.join(process.cwd(), 'frontend', 'dist')));
+
 // API Routes
 app.use('/api/photos', photoRoutes);
 app.use('/api/trash', trashRoutes);

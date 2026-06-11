@@ -22,9 +22,10 @@ export class PhotoController {
           // Read file content for BLOB storage
           const fileBuffer = await import('fs/promises').then(fs => fs.readFile(file.path));
 
-          // Generate unique filename
+          // Generate unique filename (sanitize: remove spaces and special chars)
           const timestamp = Date.now();
-          const newFilename = `original_${timestamp}_${file.originalname}`;
+          const sanitizedOriginalname = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const newFilename = `original_${timestamp}_${sanitizedOriginalname}`;
 
           // Move file to permanent storage
           const filePath = await FileService.savePhoto(file.path, newFilename);
@@ -130,6 +131,38 @@ export class PhotoController {
     } catch (error) {
       logger.error('Get photo error:', error);
       res.status(500).json({ error: 'Failed to retrieve photo' });
+    }
+  }
+
+  /**
+   * Serve photo image by ID (from BLOB database)
+   */
+  static async servePhotoImage(req, res) {
+    try {
+      const { id } = req.params;
+      const result = await query(
+        'SELECT filename, mime_type, blob_data FROM photos WHERE id = $1 AND is_deleted = false',
+        [id]
+      );
+
+      if (result.rows.length === 0) {
+        res.status(404).json({ error: 'Photo not found' });
+        return;
+      }
+
+      const photo = result.rows[0];
+
+      if (!photo.blob_data) {
+        res.status(404).json({ error: 'Photo image data not found' });
+        return;
+      }
+
+      res.setHeader('Content-Type', photo.mime_type);
+      res.setHeader('Cache-Control', 'public, max-age=31536000'); // 1 year cache
+      res.send(photo.blob_data);
+    } catch (error) {
+      logger.error('Serve photo image error:', error);
+      res.status(500).json({ error: 'Failed to serve photo image' });
     }
   }
 

@@ -11,6 +11,9 @@ router.get('/', PhotoController.getAllPhotos.bind(PhotoController));
 // Get single photo by ID
 router.get('/:id', PhotoController.getPhotoById.bind(PhotoController));
 
+// Serve photo image by ID (from database BLOB)
+router.get('/:id/image', PhotoController.servePhotoImage.bind(PhotoController));
+
 // Upload photos (single or multiple)
 router.post(
   '/upload',

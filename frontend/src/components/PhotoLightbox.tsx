@@ -6,7 +6,6 @@ interface Photo {
   id: number;
   filename: string;
   original_filename: string;
-  file_path: string;
 }
 
 interface PhotoLightboxProps {
@@ -108,14 +107,15 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
 
   if (!currentPhoto) return null;
 
-  const imageSrc = `/uploads${currentPhoto.file_path.replace('uploads', '')}`;
+  // Use API endpoint to serve image from database (reliable with spaces/special chars)
+  const imageSrc = `/api/photos/${currentPhoto.id}/image`;
 
   return (
     <div className="lightbox-overlay" onClick={onClose}>
       <div className="lightbox-content" onClick={e => e.stopPropagation()}>
         {/* Close button */}
         <button className="lightbox-close" onClick={onClose} title="Close (ESC)">
-          ✕
+          ×
         </button>
 
         {/* Navigation arrows */}
@@ -160,14 +160,14 @@ const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
             className="lightbox-action download"
             title="Download"
           >
-            {loading ? '⏳' : '⬇'}
+            {loading ? '...' : '↓'}
           </button>
           <button
             onClick={handleDelete}
             className="lightbox-action delete"
             title="Delete"
           >
-            🗑
+            ×
           </button>
         </div>
       </div>

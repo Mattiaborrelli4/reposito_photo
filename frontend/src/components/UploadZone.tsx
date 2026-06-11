@@ -108,7 +108,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({ onUploadComplete }) => {
       );
 
       // Show summary
-      alert(`Upload completato:\n✅ ${uploaded.length} foto caricate\n❌ ${failed.length} fallite`);
+      alert(`Upload completato:\n${uploaded.length} foto caricate\n${failed.length} fallite`);
 
       // Clear previews after 3 seconds
       setTimeout(() => {
@@ -119,7 +119,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({ onUploadComplete }) => {
       onUploadComplete?.(uploaded.length);
     } catch (error: any) {
       console.error('Upload failed:', error);
-      alert(`Errore durante l'upload: ${error.response?.data?.error || error.message}`);
+      alert(`Upload error: ${error.response?.data?.error || error.message}`);
       setPreviews(prev =>
         prev.map(p => p.status === 'pending' ? { ...p, status: 'error' as const, error: 'Upload failed' } : p)
       );
@@ -135,34 +135,38 @@ const UploadZone: React.FC<UploadZoneProps> = ({ onUploadComplete }) => {
 
   return (
     <div className="upload-zone-container">
-      <div
-        className={`upload-zone ${isDragging ? 'dragging' : ''}`}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/gif,image/webp"
-          onChange={handleFileSelect}
-          style={{ display: 'none' }}
-        />
-        <div className="upload-zone-content" onClick={() => fileInputRef.current?.click()}>
-          <div className="upload-zone-icon">📁</div>
-          <div className="upload-zone-text">
-            <p>Trascina le foto qui o clicca per selezionare</p>
-            <p className="upload-zone-subtext">JPG, PNG, GIF, WebP • Max 50MB per foto</p>
-          </div>
-        </div>
-      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        onChange={handleFileSelect}
+        style={{ display: 'none' }}
+      />
 
-      {previews.length > 0 && (
+      {previews.length === 0 ? (
+        <div className="upload-zone-empty">
+          <div className="upload-zone-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p>Drag photos here or</p>
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="select-files-btn"
+          >
+            Choose files
+          </button>
+          <p className="upload-hint">JPG, PNG, GIF, WebP • Max 50MB per photo</p>
+        </div>
+      ) : (
         <div className="upload-previews">
           <div className="upload-previews-header">
-            <span>{previews.length} foto pronte per il caricamento</span>
-            <button onClick={clearPreviews} className="clear-btn">Cancella tutto</button>
+            <span>{previews.length} photos ready to upload</span>
+            <button onClick={clearPreviews} className="clear-btn">Clear all</button>
           </div>
 
           <div className="upload-previews-grid">
@@ -180,18 +184,18 @@ const UploadZone: React.FC<UploadZoneProps> = ({ onUploadComplete }) => {
                     onClick={() => removePreview(index)}
                     className="upload-preview-remove"
                   >
-                    ✕
+                    ×
                   </button>
                 )}
                 {preview.status === 'uploading' && (
-                  <div className="upload-preview-status">⏳</div>
+                  <div className="upload-preview-status">...</div>
                 )}
                 {preview.status === 'success' && (
-                  <div className="upload-preview-status">✅</div>
+                  <div className="upload-preview-status">✓</div>
                 )}
                 {preview.status === 'error' && (
                   <div className="upload-preview-status" title={preview.error}>
-                    ❌
+                    !
                   </div>
                 )}
               </div>
@@ -204,7 +208,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({ onUploadComplete }) => {
               disabled={uploading || previews.every(p => p.status !== 'pending')}
               className="upload-btn"
             >
-              {uploading ? 'Caricamento in corso...' : `Carica ${previews.filter(p => p.status === 'pending').length} foto`}
+              {uploading ? 'Uploading...' : `Upload ${previews.filter(p => p.status === 'pending').length} photos`}
             </button>
           </div>
         </div>

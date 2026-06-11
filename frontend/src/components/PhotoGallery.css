@@ -3,78 +3,196 @@
   background: #f5f5f5;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .gallery-header {
   background: white;
   padding: 20px 30px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid #e5e7eb;
   display: flex;
   justify-content: space-between;
   align-items: center;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .gallery-header h1 {
   margin: 0;
-  font-size: 28px;
-  color: #333;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
 }
 
 .gallery-actions {
   display: flex;
-  gap: 12px;
+  gap: 8px;
+  align-items: center;
 }
 
-.gallery-actions button {
-  padding: 10px 20px;
-  border: 1px solid #ddd;
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid #e5e7eb;
   border-radius: 6px;
   background: white;
-  cursor: pointer;
+  color: #374151;
   font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
   transition: all 0.2s;
 }
 
-.gallery-actions button:hover {
-  background: #f0f0f0;
+.action-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.action-btn svg {
+  flex-shrink: 0;
+}
+
+.action-btn.upload-btn {
+  background: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+.action-btn.upload-btn:hover {
+  background: #2563eb;
+  border-color: #2563eb;
 }
 
 .trash-toggle.active {
-  background: #dc3545;
+  background: #ef4444;
   color: white;
-  border-color: #dc3545;
+  border-color: #ef4444;
+}
+
+.trash-toggle.active:hover {
+  background: #dc2626;
+  border-color: #dc2626;
 }
 
 .refresh-btn {
-  background: #007bff;
+  background: #10b981;
   color: white;
-  border-color: #007bff;
+  border-color: #10b981;
 }
 
 .refresh-btn:hover {
-  background: #0056b3;
+  background: #059669;
+  border-color: #059669;
 }
 
-.gallery-footer {
-  background: white;
-  padding: 20px 30px;
-  border-top: 1px solid #ddd;
-  margin-top: auto;
+/* Global drag & drop overlay */
+.global-drop-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(59, 130, 246, 0.9);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drop-message {
   text-align: center;
+  color: white;
 }
 
-.gallery-info p {
-  margin: 8px 0;
-  color: #666;
+.drop-message svg {
+  color: white;
+  margin-bottom: 16px;
 }
 
-.gallery-hint {
-  font-style: italic;
-  opacity: 0.7;
+.drop-message p {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+/* Upload modal */
+.upload-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease-in;
+}
+
+.upload-modal-content {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.upload-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #f3f4f6;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.upload-modal-close:hover {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.photo-gallery.dragging-over {
+  position: relative;
+}
+
+.photo-gallery.dragging-over::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(59, 130, 246, 0.1);
+  pointer-events: none;
+  z-index: 999;
 }
 
 @media (max-width: 768px) {
@@ -85,15 +203,26 @@
   }
 
   .gallery-header h1 {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .gallery-actions {
     width: 100%;
-    justify-content: space-between;
+    flex-wrap: wrap;
   }
 
-  .gallery-footer {
-    padding: 16px;
+  .action-btn {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .action-btn span {
+    display: none;
+  }
+
+  .upload-modal-content {
+    padding: 24px;
+    width: 95%;
   }
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { photosApi } from '../services/api';
+import { photosApi, trashApi } from '../services/api';
 import PhotoCard from './PhotoCard';
 import './PhotoGrid.css';
 
@@ -16,12 +16,16 @@ interface PhotoGridProps {
   trashMode?: boolean;
   onPhotoDelete?: (id: number) => void;
   onPhotoRestore?: (id: number) => void;
+  onPhotoClick?: (photo: Photo, index: number) => void;
+  onPhotosLoad?: (photos: Photo[]) => void;
 }
 
 const PhotoGrid: React.FC<PhotoGridProps> = ({
   trashMode = false,
   onPhotoDelete,
-  onPhotoRestore
+  onPhotoRestore,
+  onPhotoClick,
+  onPhotosLoad
 }) => {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,14 +39,22 @@ const PhotoGrid: React.FC<PhotoGridProps> = ({
     try {
       setLoading(true);
       setError(null);
-      const endpoint = trashMode ? '/api/trash' : '/api/photos';
-      const response = await fetch(`${endpoint}?page=${pageNum}&limit=50`);
-      const data = await response.json();
+      
+      const response = trashMode 
+        ? await trashApi.getAll(pageNum, 50) 
+        : await photosApi.getAll(pageNum, 50);
+      
+      const data = response.data;
 
       if (pageNum === 1) {
         setPhotos(data.photos);
+        onPhotosLoad?.(data.photos);
       } else {
-        setPhotos(prev => [...prev, ...data.photos]);
+        setPhotos(prev => {
+          const next = [...prev, ...data.photos];
+          onPhotosLoad?.(next);
+          return next;
+        });
       }
 
       setHasMore(data.pagination.page < data.pagination.totalPages);
@@ -203,13 +215,14 @@ const PhotoGrid: React.FC<PhotoGridProps> = ({
       )}
 
       <div className="photo-grid">
-        {photos.map(photo => (
+        {photos.map((photo, index) => (
           <PhotoCard
             key={photo.id}
             photo={photo}
             selected={selectedPhotos.has(photo.id)}
             onSelect={handleSelectPhoto}
             onDelete={trashMode ? handleRestore : handleDelete}
+            onClick={() => onPhotoClick?.(photo, index)}
           />
         ))}
       </div>

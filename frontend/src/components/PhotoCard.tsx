@@ -13,6 +13,7 @@ interface PhotoCardProps {
   onSelect?: (id: number) => void;
   onDownload?: (id: number) => void;
   onDelete?: (id: number) => void;
+  onClick?: (photo: any) => void;
   selected?: boolean;
 }
 
@@ -21,11 +22,14 @@ const PhotoCard: React.FC<PhotoCardProps> = ({
   onSelect,
   onDownload,
   onDelete,
+  onClick,
   selected = false
 }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const imageSrc = `/uploads${photo.file_path.replace('uploads', '')}`;
+
+  // Use API endpoint to serve image from database (reliable with spaces/special chars)
+  const imageSrc = `/api/photos/${photo.id}/image`;
 
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -87,7 +91,7 @@ const PhotoCard: React.FC<PhotoCardProps> = ({
         />
       </div>
 
-      <div className="photo-card-image">
+      <div className="photo-card-image" onClick={() => onClick?.(photo)}>
         <img
           src={imageSrc}
           alt={photo.original_filename}
@@ -96,7 +100,7 @@ const PhotoCard: React.FC<PhotoCardProps> = ({
         />
       </div>
 
-      <div className="photo-card-info">
+      <div className="photo-card-info" onClick={() => onClick?.(photo)}>
         <div className="photo-card-filename" title={photo.original_filename}>
           {truncateFilename(photo.original_filename)}
         </div>
@@ -113,14 +117,14 @@ const PhotoCard: React.FC<PhotoCardProps> = ({
           className="photo-card-button download"
           title="Download"
         >
-          {loading ? '...' : '⬇'}
+          {loading ? '...' : '↓'}
         </button>
         <button
           onClick={handleDelete}
           className="photo-card-button delete"
           title="Delete"
         >
-          🗑
+          ×
         </button>
       </div>
 
